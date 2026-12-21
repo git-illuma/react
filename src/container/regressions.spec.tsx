@@ -7,7 +7,7 @@ import {
   type Provider,
 } from "@illuma/core";
 import { Illuma } from "@illuma/core/plugins";
-import { render } from "@testing-library/react";
+import { render, waitFor } from "@testing-library/react";
 import { Activity, StrictMode, useState } from "react";
 import { afterEach, describe, expect, it, mock, spyOn } from "bun:test";
 import { DiContext } from "./context";
@@ -269,21 +269,29 @@ describe("a lifecycle hook that throws", () => {
     const error = mock();
     Illuma.setLogger({ log: mock(), warn: mock(), error });
 
-    const { unmount } = render(
-      <IllumaRoot>
-        <ProviderGroup providers={[Leaky]}>
-          <Arm />
-        </ProviderGroup>
-      </IllumaRoot>,
-    );
+    // Keep the parent alive so only the group's finalizer can trigger the hook.
+    const root = new NodeContainer({ instant: false });
+    root.bootstrap();
+    function mountAndUnmount() {
+      const { unmount } = render(
+        <IllumaRoot container={root}>
+          <ProviderGroup providers={[Leaky]}>
+            <Arm />
+          </ProviderGroup>
+        </IllumaRoot>,
+      );
+      expect(() => unmount()).not.toThrow();
+    }
 
-    expect(() => unmount()).not.toThrow();
-    await collect();
-
-    expect(error).toHaveBeenCalledWith(
-      expect.stringContaining("destroy hook threw"),
-      expect.any(Error),
-    );
+    mountAndUnmount();
+    await waitFor(async () => {
+      await collect();
+      expect(error).toHaveBeenCalledWith(
+        expect.stringContaining("destroy hook threw"),
+        expect.any(Error),
+      );
+    });
+    root.destroy();
   });
 });
 
