@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { useEffect } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, mock } from "bun:test";
 import { computed, linkedSignal, signal, useSignal } from "../index";
 
 describe("useSignal Hook", () => {
@@ -68,7 +68,7 @@ describe("useSignal Hook", () => {
 
     it("should trigger re-render only when value changes", () => {
       const sig = signal(0);
-      const renderSpy = vi.fn();
+      const renderSpy = mock();
       renderHook(() => {
         renderSpy();
         return useSignal(sig);
@@ -99,8 +99,8 @@ describe("useSignal Hook", () => {
 
     it("should trigger useEffect and cleanup properly", () => {
       const sig = signal(0);
-      const effectSpy = vi.fn();
-      const cleanupSpy = vi.fn();
+      const effectSpy = mock();
+      const cleanupSpy = mock();
 
       const { unmount } = renderHook(() => {
         const value = useSignal(sig);
@@ -136,7 +136,7 @@ describe("useSignal Hook", () => {
     it("should not update if same reference value is set", () => {
       const obj = { a: 1 };
       const sig = signal(obj);
-      const renderSpy = vi.fn();
+      const renderSpy = mock();
       renderHook(() => {
         renderSpy();
         return useSignal(sig);
@@ -162,7 +162,7 @@ describe("useSignal Hook", () => {
 
     it("should allow custom equality function", () => {
       const sig = signal(0, { equal: (a, b) => Math.abs(a - b) <= 2 });
-      const renderSpy = vi.fn();
+      const renderSpy = mock();
       renderHook(() => {
         renderSpy();
         return useSignal(sig);
@@ -195,7 +195,7 @@ describe("useSignal Hook", () => {
 
     it("should allow custom equality function with update", () => {
       const sig = signal(0, { equal: (a, b) => Math.abs(a - b) <= 2 });
-      const renderSpy = vi.fn();
+      const renderSpy = mock();
       renderHook(() => {
         renderSpy();
         return useSignal(sig);
@@ -221,7 +221,7 @@ describe("useSignal Hook", () => {
 
     it("should allow updating with reference with custom equality", () => {
       const sig = signal({ a: 1 }, { equal: (a, b) => a.a === b.a });
-      const renderSpy = vi.fn();
+      const renderSpy = mock();
       renderHook(() => {
         renderSpy();
         return useSignal(sig);
@@ -282,7 +282,7 @@ describe("useSignal Hook", () => {
     it("should not re-compute if dependencies do not change", () => {
       const a = signal(1);
       const b = signal(2);
-      const computeSpy = vi.fn(() => a() + b());
+      const computeSpy = mock(() => a() + b());
       const sum = computed(computeSpy);
 
       const baseCalls = 1;
@@ -351,7 +351,7 @@ describe("useSignal Hook", () => {
       const a = signal(1);
       const b = signal(2);
       const sum = computed(() => a() + b());
-      const renderSpy = vi.fn();
+      const renderSpy = mock();
       renderHook(() => {
         renderSpy();
         return useSignal(sum);
@@ -383,7 +383,7 @@ describe("useSignal Hook", () => {
     it("should allow custom equality function in computed", () => {
       const a = signal(1);
       const b = signal(2);
-      const computeSpy = vi.fn(() => a() + b());
+      const computeSpy = mock(() => a() + b());
       const sum = computed(computeSpy, { equal: (a, b) => Math.abs(a - b) <= 2 });
 
       const baseCalls = 1;
@@ -483,7 +483,7 @@ describe("useSignal Hook", () => {
     it("should trigger re-render only when linked value changes", () => {
       const a = signal(1);
       const linked = linkedSignal(() => a() * 2);
-      const renderSpy = vi.fn();
+      const renderSpy = mock();
       renderHook(() => {
         renderSpy();
         return useSignal(linked);
@@ -530,7 +530,7 @@ describe("useSignal Hook", () => {
 
     it("should allow custom equality function in linked signal", () => {
       const a = signal(1);
-      const computeSpy = vi.fn(() => a() * 2);
+      const computeSpy = mock(() => a() * 2);
       const linked = linkedSignal({
         source: a,
         computation: computeSpy,

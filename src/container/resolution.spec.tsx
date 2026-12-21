@@ -2,7 +2,7 @@ import { MultiNodeToken, makeInjectable, NodeToken } from "@illuma/core";
 import { Illuma } from "@illuma/core/plugins";
 import { render } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, mock, spyOn } from "bun:test";
 import { createTestScope } from "../testkit";
 import { __resetReactDiagnostics, enableReactDiagnostics } from "./diagnostics";
 import { useDependency } from "./hooks/dependency.hook";
@@ -90,7 +90,7 @@ describe("hierarchical resolution", () => {
       return null;
     }
 
-    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const spy = spyOn(console, "error").mockImplementation(() => undefined);
 
     expect(() =>
       render(
@@ -127,7 +127,7 @@ describe("multi providers", () => {
 
 describe("missing root", () => {
   it("names the problem instead of failing deep inside the container", () => {
-    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const spy = spyOn(console, "error").mockImplementation(() => undefined);
 
     expect(() => render(<Show token={LABEL} />)).toThrow(/No DI container found/);
 
@@ -200,8 +200,8 @@ describe("testkit", () => {
 
 describe("diagnostics", () => {
   it("reports providers that nothing ever injected", async () => {
-    const warn = vi.fn();
-    Illuma.setLogger({ log: vi.fn(), warn, error: vi.fn() });
+    const warn = mock();
+    Illuma.setLogger({ log: mock(), warn, error: mock() });
     enableReactDiagnostics();
 
     class _Unused {}
@@ -223,8 +223,8 @@ describe("diagnostics", () => {
   });
 
   it("stays quiet when every provider was used", async () => {
-    const warn = vi.fn();
-    Illuma.setLogger({ log: vi.fn(), warn, error: vi.fn() });
+    const warn = mock();
+    Illuma.setLogger({ log: mock(), warn, error: mock() });
     enableReactDiagnostics();
 
     const view = render(

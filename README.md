@@ -49,8 +49,9 @@ and tests:
 
 ```bash
 bun run build                      # the package
-cd example && npx vite             # http://localhost:5175
-cd example && npx vitest run       # 6 tests
+cd example
+bun run test
+bun run dev                        # http://localhost:5175
 ```
 
 ## Setup

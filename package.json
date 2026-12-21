@@ -70,11 +70,11 @@
   ],
   "scripts": {
     "build": "tsup",
-    "lint": "biome check .",
-    "lint:fix": "biome check --write .",
-    "test": "vitest run",
-    "test:badges": "vitest run --coverage && make-coverage-badge --report-path ./artifacts/coverage/coverage-summary.json --output-path ./badges/coverage.svg",
-    "typecheck": "tsc --noEmit"
+    "test": "bun test --isolate",
+    "test:badges": "bun test --isolate --coverage-reporter=lcov && bun scripts/coverage-badge.ts",
+    "typecheck": "tsc --noEmit",
+    "format": "bun fmt src scripts",
+    "format:check": "bun fmt --check src scripts"
   },
   "peerDependencies": {
     "react": ">=18",
@@ -82,21 +82,18 @@
     "@illuma/signals": ">=0.0.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.3.15",
+    "@happy-dom/global-registrator": "20.11.2",
     "@illuma/core": "^2.5.0",
     "@illuma/signals": "^0.0.1",
-    "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
-    "@types/bun": "latest",
+    "@types/bun": "1.4.5",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
-    "@vitest/coverage-v8": "^4.0.18",
-    "make-coverage-badge": "1.2.0",
-    "happy-dom": "^20.6.1",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "tsup": "^8.5.1",
     "typescript": "^5.9.3",
-    "vitest": "^4.0.18"
-  }
+    "vite": "8.2.1"
+  },
+  "packageManager": "bun@1.4.5"
 }

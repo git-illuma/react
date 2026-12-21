@@ -1,7 +1,7 @@
 import { createTestScope } from "@illuma/react-experimental/testkit";
-import { act, cleanup, render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import { StrictMode } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { appProviders } from "./providers";
 import { TickerScreen } from "./screens/ticker.screen";
 import type { iTickerSource, TickListener } from "./services/ticker-source";
@@ -49,8 +49,6 @@ function mountScreen() {
 }
 
 const flush = () => act(async () => undefined);
-
-afterEach(cleanup);
 
 describe("ticker screen", () => {
   it("resolves the fake bound by the test, not the live source", () => {

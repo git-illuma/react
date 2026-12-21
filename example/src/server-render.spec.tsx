@@ -1,7 +1,7 @@
 import { NodeContainer } from "@illuma/core";
 import { IllumaRoot } from "@illuma/react-experimental";
 import { renderToString } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { appProviders } from "./providers";
 import { FeedPanel } from "./ui/feed-panel";
 import { tickerFeedProviders } from "./services/ticker-feed";
