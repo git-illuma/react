@@ -4,9 +4,6 @@ import type { NodeContainer } from "@illuma/core";
 export const flush = (): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, 0));
 
-/** Whether this run can drive collection. Needs `NODE_OPTIONS=--expose-gc`. */
-export const gc = (globalThis as { gc?: () => void }).gc;
-
 /**
  * Collects, then yields long enough for the FinalizationRegistry callbacks to
  * run — they are scheduled on a separate task after a collection.
@@ -16,7 +13,7 @@ export const gc = (globalThis as { gc?: () => void }).gc;
  */
 export async function collect(): Promise<void> {
   for (let i = 0; i < 3; i++) {
-    gc?.();
+    Bun.gc(true);
     await flush();
   }
 }

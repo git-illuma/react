@@ -19,12 +19,12 @@
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["vite/client"],
+    "types": ["bun", "vite/client"],
     "paths": {
-      "@illuma/react-experimental": ["../dist/index.d.ts"],
-      "@illuma/react-experimental/signals": ["../dist/signals.d.ts"],
-      "@illuma/react-experimental/testkit": ["../dist/testkit.d.ts"]
+      "@illuma/react-experimental": ["../dist/index"],
+      "@illuma/react-experimental/signals": ["../dist/signals"],
+      "@illuma/react-experimental/testkit": ["../dist/testkit"]
     }
   },
-  "include": ["src", "vite.config.ts", "vitest.config.ts"]
+  "include": ["src", "vite.config.ts"]
 }

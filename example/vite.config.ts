@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "vitest/config";
+import { defineConfig } from "vite";
 
 const dist = (file: string) => fileURLToPath(new URL(`../dist/${file}`, import.meta.url));
 
@@ -28,8 +28,4 @@ export default defineConfig({
   },
   server: { port: 5175, open: false },
   build: { outDir: "dist", emptyOutDir: true },
-  test: {
-    environment: "happy-dom",
-    include: ["src/**/*.spec.tsx"],
-  },
 });

@@ -14,18 +14,18 @@ build output rather than an installed copy. Build the package first.
 
 ```bash
 # from the package root
+bun install --frozen-lockfile
 bun run build
 
-# from this directory
-npx vite          # dev server on http://localhost:5175
-npx vitest run    # 6 tests
-npx tsc --noEmit  # typecheck
-npx vite build    # production build
+cd example
+bun run test
+bun run typecheck
+bun run build
+bun run dev       # http://localhost:5175
 ```
 
-`bun install` is neither needed nor safe here: everything resolves from the
-package's own `node_modules`, and an install would go looking for `@illuma/core`
-and `@illuma/signals` in a registry that does not have the required versions yet.
+Install dependencies only in the package root. The example uses the parent's
+`node_modules` and points Bun, TypeScript and Vite at the adapter in `../dist`.
 
 ## What each part demonstrates
 

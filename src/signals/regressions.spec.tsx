@@ -2,7 +2,7 @@ import { makeInjectable } from "@illuma/core";
 import { computed, external, resource, signal } from "@illuma/signals";
 import { act, render, renderHook } from "@testing-library/react";
 import { useLayoutEffect, useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, mock, spyOn } from "bun:test";
 import { useDependency } from "../container/hooks/dependency.hook";
 import { IllumaRoot, ProviderGroup } from "../container/provider";
 import { flush } from "../container/test-utils";
@@ -23,9 +23,9 @@ function listenerCount(sig: unknown): number {
 /** Collects what React shouts about, so a test can assert on it. */
 function captureErrors(): { lines: string[]; restore: () => void } {
   const lines: string[] = [];
-  const spy = vi
-    .spyOn(console, "error")
-    .mockImplementation((...args: unknown[]) => void lines.push(String(args[0])));
+  const spy = spyOn(console, "error").mockImplementation(
+    (...args: unknown[]) => void lines.push(String(args[0])),
+  );
 
   return { lines, restore: () => spy.mockRestore() };
 }
@@ -194,7 +194,7 @@ describe("rendering on a server", () => {
 describe("a resource read through the hook", () => {
   it("loads once for several readers and aborts when the last one leaves", async () => {
     let aborted = false;
-    const loads = vi.fn(
+    const loads = mock(
       ({ abortSignal }: { abortSignal: AbortSignal }) =>
         new Promise<string>((resolve) => {
           abortSignal.addEventListener("abort", () => {

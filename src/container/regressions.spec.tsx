@@ -7,9 +7,9 @@ import {
   type Provider,
 } from "@illuma/core";
 import { Illuma } from "@illuma/core/plugins";
-import { render } from "@testing-library/react";
+import { render, waitFor } from "@testing-library/react";
 import { Activity, StrictMode, useState } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, mock, spyOn } from "bun:test";
 import { DiContext } from "./context";
 import { __resetReactDiagnostics, enableReactDiagnostics } from "./diagnostics";
 import { useDiContainer } from "./hooks/container.hook";
@@ -197,8 +197,8 @@ describe("a lifecycle hook that throws", () => {
       </DiContext.Provider>,
     );
 
-    const error = vi.fn();
-    Illuma.setLogger({ log: vi.fn(), warn: vi.fn(), error });
+    const error = mock();
+    Illuma.setLogger({ log: mock(), warn: mock(), error });
 
     // Rethrowing out of a cleanup makes React retain the subtree, which would
     // keep the scope alive and its container undestroyed for good.
@@ -228,7 +228,7 @@ describe("a lifecycle hook that throws", () => {
     const root = new NodeContainer({ instant: false });
     root.bootstrap();
 
-    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const spy = spyOn(console, "error").mockImplementation(() => undefined);
 
     expect(() =>
       render(
@@ -266,24 +266,32 @@ describe("a lifecycle hook that throws", () => {
       return null;
     }
 
-    const error = vi.fn();
-    Illuma.setLogger({ log: vi.fn(), warn: vi.fn(), error });
+    const error = mock();
+    Illuma.setLogger({ log: mock(), warn: mock(), error });
 
-    const { unmount } = render(
-      <IllumaRoot>
-        <ProviderGroup providers={[Leaky]}>
-          <Arm />
-        </ProviderGroup>
-      </IllumaRoot>,
-    );
+    // Keep the parent alive so only the group's finalizer can trigger the hook.
+    const root = new NodeContainer({ instant: false });
+    root.bootstrap();
+    function mountAndUnmount() {
+      const { unmount } = render(
+        <IllumaRoot container={root}>
+          <ProviderGroup providers={[Leaky]}>
+            <Arm />
+          </ProviderGroup>
+        </IllumaRoot>,
+      );
+      expect(() => unmount()).not.toThrow();
+    }
 
-    expect(() => unmount()).not.toThrow();
-    await collect();
-
-    expect(error).toHaveBeenCalledWith(
-      expect.stringContaining("destroy hook threw"),
-      expect.any(Error),
-    );
+    mountAndUnmount();
+    await waitFor(async () => {
+      await collect();
+      expect(error).toHaveBeenCalledWith(
+        expect.stringContaining("destroy hook threw"),
+        expect.any(Error),
+      );
+    });
+    root.destroy();
   });
 });
 
@@ -340,7 +348,7 @@ describe("a container built outside React", () => {
       </IllumaRoot>,
     );
     await flush();
-    expect(seen).toBe(own);
+    expect<NodeContainer | null>(seen).toBe(own);
 
     view.rerender(
       <IllumaRoot>
@@ -359,8 +367,8 @@ describe("a container built outside React", () => {
 
 describe("provider diagnostics", () => {
   it("does not confuse two tokens that share a name", async () => {
-    const warn = vi.fn();
-    Illuma.setLogger({ log: vi.fn(), warn, error: vi.fn() });
+    const warn = mock();
+    Illuma.setLogger({ log: mock(), warn, error: mock() });
     enableReactDiagnostics();
 
     const OUTER = new NodeToken<string>("dup");
@@ -389,8 +397,8 @@ describe("provider diagnostics", () => {
 
 describe("the providers-changed warning", () => {
   it("stays quiet for the documented inline provider shape across re-renders", async () => {
-    const warn = vi.fn();
-    Illuma.setLogger({ log: vi.fn(), warn, error: vi.fn() });
+    const warn = mock();
+    Illuma.setLogger({ log: mock(), warn, error: mock() });
 
     class _Clock {
       public onMount(): void {}
@@ -476,7 +484,7 @@ describe("a release that lands between a render and its commit", () => {
     scope.destroy();
     expect(read.destroyed).toBe(true);
 
-    const woken = vi.fn();
+    const woken = mock();
     scope.subscribe(woken);
 
     scope.retain();
@@ -491,7 +499,7 @@ describe("a release that lands between a render and its commit", () => {
 
   it("stays quiet when the container it read is still alive", async () => {
     const scope = ContainerScope.create({});
-    const woken = vi.fn();
+    const woken = mock();
     scope.subscribe(woken);
 
     scope.retain();
@@ -540,7 +548,7 @@ describe("a lifecycle node that throws on mount", () => {
     }
     const Bad = makeInjectable(_Bad);
 
-    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const spy = spyOn(console, "error").mockImplementation(() => undefined);
 
     expect(() =>
       render(
@@ -567,8 +575,8 @@ describe("a lifecycle node that throws on mount", () => {
 
 describe("provider diagnostics", () => {
   it("sees through a nested provider array", async () => {
-    const warn = vi.fn();
-    Illuma.setLogger({ log: vi.fn(), warn, error: vi.fn() });
+    const warn = mock();
+    Illuma.setLogger({ log: mock(), warn, error: mock() });
     enableReactDiagnostics();
 
     class _Unused {}
@@ -590,8 +598,8 @@ describe("provider diagnostics", () => {
   });
 
   it("does not accuse a lifecycle registration of being unused", async () => {
-    const warn = vi.fn();
-    Illuma.setLogger({ log: vi.fn(), warn, error: vi.fn() });
+    const warn = mock();
+    Illuma.setLogger({ log: mock(), warn, error: mock() });
     enableReactDiagnostics();
 
     class _Clock {
@@ -622,8 +630,8 @@ describe("provider diagnostics", () => {
 
 describe("the providers-changed warning", () => {
   it("notices a swap between two different nested arrays", async () => {
-    const warn = vi.fn();
-    Illuma.setLogger({ log: vi.fn(), warn, error: vi.fn() });
+    const warn = mock();
+    Illuma.setLogger({ log: mock(), warn, error: mock() });
 
     const A = new NodeToken<string>("nested-a");
     const B = new NodeToken<string>("nested-b");
@@ -649,8 +657,8 @@ describe("the providers-changed warning", () => {
   });
 
   it("stays quiet when a root is handed a container it did not have before", async () => {
-    const warn = vi.fn();
-    Illuma.setLogger({ log: vi.fn(), warn, error: vi.fn() });
+    const warn = mock();
+    Illuma.setLogger({ log: mock(), warn, error: mock() });
 
     class _Svc {}
     const Svc = makeInjectable(_Svc);

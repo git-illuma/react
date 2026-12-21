@@ -27,9 +27,7 @@ export function useDependency<N>(
   ? V[]
   : N extends NodeToken<infer U>
     ? U | null
-    : N extends new (
-          ...args: any[]
-        ) => infer T
+    : N extends new (...args: any[]) => infer T
       ? T | null
       : never;
 export function useDependency<N>(
@@ -39,9 +37,7 @@ export function useDependency<N>(
   ? V[]
   : N extends NodeToken<infer U>
     ? U
-    : N extends new (
-          ...args: any
-        ) => infer T
+    : N extends new (...args: any) => infer T
       ? T
       : never;
 export function useDependency<N extends NodeToken<unknown> | MultiNodeToken<unknown>>(
@@ -50,11 +46,8 @@ export function useDependency<N extends NodeToken<unknown> | MultiNodeToken<unkn
 ): ExtractInjectedType<N>;
 export function useDependency<
   N extends
-    | NodeToken<unknown>
-    | MultiNodeToken<unknown>
-    | (new (
-        ...args: any[]
-      ) => unknown) = NodeToken<unknown>,
+    NodeToken<unknown> | MultiNodeToken<unknown> | (new (...args: any[]) => unknown) =
+    NodeToken<unknown>,
 >(provider: N, options?: iNodeInjectorOptions) {
   const container = useDiContainer();
 

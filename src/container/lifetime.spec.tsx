@@ -1,7 +1,7 @@
 import { makeInjectable, NodeContainer } from "@illuma/core";
 import { render } from "@testing-library/react";
 import { StrictMode } from "react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "bun:test";
 import { DiContext } from "./context";
 import { useDiContainer } from "./hooks/container.hook";
 import { useDependency } from "./hooks/dependency.hook";
@@ -208,40 +208,32 @@ describe("construction count", () => {
 });
 
 describe("containers React throws away", () => {
-  const gc = (globalThis as { gc?: () => void }).gc;
+  it("lets StrictMode's discarded twin be collected instead of retaining it", async () => {
+    const root = new NodeContainer({ instant: false });
+    root.bootstrap();
 
-  it.runIf(gc)(
-    "lets StrictMode's discarded twin be collected instead of retaining it",
-    async () => {
-      const root = new NodeContainer({ instant: false });
-      root.bootstrap();
+    const view = render(
+      <StrictMode>
+        <IllumaRoot container={root}>
+          <ProviderGroup providers={[ScopedService]}>
+            <Leaf />
+          </ProviderGroup>
+        </IllumaRoot>
+      </StrictMode>,
+    );
+    await flush();
 
-      const view = render(
-        <StrictMode>
-          <IllumaRoot container={root}>
-            <ProviderGroup providers={[ScopedService]}>
-              <Leaf />
-            </ProviderGroup>
-          </IllumaRoot>
-        </StrictMode>,
-      );
-      await flush();
+    view.unmount();
+    await flush();
 
-      view.unmount();
-      await flush();
+    // The committed container destroyed itself; StrictMode's discarded twin
+    // never got the chance, and is only reclaimed by the collector.
+    expect(childHookCount(root)).toBeGreaterThan(0);
 
-      // The committed container destroyed itself; StrictMode's discarded twin
-      // never got the chance, and is only reclaimed by the collector.
-      expect(childHookCount(root)).toBeGreaterThan(0);
+    await collect();
 
-      for (let i = 0; i < 3; i++) {
-        gc?.();
-        await flush();
-      }
-
-      expect(childHookCount(root)).toBe(0);
-    },
-  );
+    expect(childHookCount(root)).toBe(0);
+  });
 });
 
 describe("nested groups", () => {
